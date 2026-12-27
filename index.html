@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17100b">
+  <meta name="description" content="Sicepos — video pendek, status, dan obrolan kreator.">
+  <link rel="icon" href="data:,">
+  <title>Sicepos — Video pendek & komunitas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #100d0a;
+      --panel: #1b1510;
+      --panel-2: #241b13;
+      --line: rgba(251, 191, 36, .16);
+      --muted: #a89c8e;
+      --cream: #fff7ed;
+      --amber: #fbbf24;
+      --orange: #f97316;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      background: radial-gradient(ellipse at 50% -10%, #42230e 0, #1b120b 35%, var(--bg) 72%);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+    .app { width: min(100%, 560px); min-height: 100vh; margin: auto; padding-bottom: 100px; background: rgba(16, 13, 10, .76); border-inline: 1px solid var(--line); }
+    .topbar {
+      position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 13px 16px; color: #1c130b; background: linear-gradient(105deg, #fbbf24, #fb923c 55%, #f59e0b);
+      box-shadow: 0 8px 28px #0005;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 112px; }
+    .brand-mark { display: grid; width: 37px; height: 37px; place-items: center; border-radius: 14px; color: var(--amber); background: #19120d; font-weight: 950; font-size: 20px; }
+    .brand-name { font-size: 17px; font-weight: 950; line-height: 1; letter-spacing: -.5px; }
+    .brand-sub { margin-top: 4px; font-size: 10px; font-weight: 750; opacity: .76; }
+    .top-actions { display: flex; align-items: center; gap: 7px; }
+    .icon-button, .live-button { display: inline-flex; align-items: center; justify-content: center; min-height: 37px; border: 0; border-radius: 13px; background: #24180f20; color: #21150c; font-weight: 850; }
+    .icon-button { width: 37px; position: relative; font-size: 18px; }
+    .badge { position: absolute; top: -4px; right: -4px; display: grid; min-width: 17px; height: 17px; padding: 0 4px; place-items: center; border: 2px solid #fbbf24; border-radius: 99px; color: white; background: #dc2626; font-size: 9px; }
+    .live-button { padding: 0 11px; gap: 5px; color: white; background: #dc2626; font-size: 11px; }
+    .tabs { display: flex; gap: 3px; padding: 3px; border-radius: 13px; background: #26190f24; }
+    .tab { padding: 7px 9px; border: 0; border-radius: 10px; color: #26190f; background: transparent; font-size: 10px; font-weight: 850; }
+    .tab.active { color: var(--amber); background: #1b130d; }
+    .search-wrap { padding: 13px 14px 0; }
+    .search-box { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 15px; background: #1b1510; }
+    .search-box input { width: 100%; border: 0; outline: 0; color: var(--cream); background: transparent; font-size: 13px; }
+    .stories { display: flex; gap: 14px; overflow-x: auto; padding: 15px 15px 12px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+    .stories::-webkit-scrollbar { display: none; }
+    .story { flex: 0 0 64px; display: grid; justify-items: center; gap: 5px; padding: 0; border: 0; color: #d8cabc; background: transparent; font-size: 10px; }
+    .story-ring { display: grid; width: 56px; height: 56px; padding: 3px; place-items: center; border-radius: 19px; background: linear-gradient(135deg, var(--amber), var(--orange)); }
+    .story-ring > span { display: grid; width: 100%; height: 100%; place-items: center; border: 2px solid #17100b; border-radius: 17px; background: #352316; font-size: 20px; font-weight: 900; }
+    main { padding: 16px 14px 10px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 3px 2px 13px; }
+    .section-heading h1, .section-heading h2 { margin: 0; color: #fcd34d; font-size: 17px; font-weight: 900; }
+    .section-heading p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+    .feed { display: grid; gap: 15px; }
+    .card, .panel { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(155deg, #21180f, #17120e 76%); box-shadow: 0 15px 34px #0002; }
+    .card-head { display: flex; align-items: center; gap: 10px; padding: 13px 14px 11px; }
+    .avatar { display: grid; flex: 0 0 auto; width: 39px; height: 39px; place-items: center; border-radius: 14px; color: #1d130b; background: linear-gradient(140deg, #fcd34d, #f97316); font-weight: 950; }
+    .user-meta { min-width: 0; flex: 1; }
+    .user-name { overflow: hidden; color: #ffdf9a; font-size: 12px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .post-time { color: var(--muted); font-size: 10px; }
+    .more { border: 0; color: #d6c8b6; background: transparent; font-size: 18px; }
+    .video-frame { position: relative; display: grid; min-height: 250px; max-height: 440px; aspect-ratio: 4 / 3; place-items: center; overflow: hidden; background: #100d0a; }
+    .video-frame video { width: 100%; height: 100%; max-height: 440px; object-fit: cover; }
+    .video-placeholder { display: grid; width: 100%; height: 100%; min-height: 250px; place-items: center; background: radial-gradient(circle at 70% 20%, #a34b15, transparent 30%), linear-gradient(145deg, #3b2113, #15110e 75%); }
+    .video-placeholder span { display: grid; width: 60px; height: 60px; place-items: center; border: 1px solid #fff5; border-radius: 50%; background: #0006; font-size: 24px; }
+    .scheduled-label { position: absolute; top: 12px; left: 12px; padding: 5px 9px; border: 1px solid #fff3; border-radius: 99px; color: white; background: #17100bc9; font-size: 10px; font-weight: 800; }
+    .caption { padding: 11px 14px 2px; color: #f1e5d7; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .card-actions { display: flex; align-items: center; gap: 15px; padding: 10px 14px 13px; }
+    .action { display: inline-flex; align-items: center; gap: 6px; padding: 3px 0; border: 0; color: #d6c8b6; background: transparent; font-size: 12px; font-weight: 750; }
+    .action.liked { color: #fb7185; }
+    .action.saved { color: #fbbf24; }
+    .action.share { margin-left: auto; }
+    .empty { padding: 32px 18px; border: 1px dashed #76552e; border-radius: var(--radius); color: var(--muted); text-align: center; }
+    .empty strong { display: block; margin-bottom: 4px; color: #fcd34d; }
+    .primary, .secondary, .danger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 15px; border: 0; border-radius: 14px; font-size: 12px; font-weight: 900; }
+    .primary { color: #21150c; background: linear-gradient(105deg, #fbbf24, #f97316); }
+    .secondary { border: 1px solid var(--line); color: #fcd34d; background: #251a12; }
+    .danger { color: white; background: #dc2626; }
+    .bottom-nav { position: fixed; z-index: 5; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; display: flex; width: min(calc(100% - 24px), 520px); align-items: center; justify-content: space-around; padding: 8px 10px; transform: translateX(-50%); border: 1px solid #fbbf2438; border-radius: 22px; background: #1b1510f2; box-shadow: 0 12px 35px #0009; backdrop-filter: blur(16px); }
+    .nav-item { display: grid; min-width: 48px; justify-items: center; gap: 1px; padding: 3px; border: 0; color: #b8aa9b; background: transparent; font-size: 9px; font-weight: 800; }
+    .nav-item .nav-icon { font-size: 19px; }
+    .nav-item.active { color: #fbbf24; }
+    .nav-upload { display: grid; width: 48px; height: 48px; margin-top: -22px; place-items: center; border: 4px solid #100d0a; border-radius: 17px; color: #21150c; background: linear-gradient(140deg, #fbbf24, #f97316); font-size: 27px; font-weight: 600; box-shadow: 0 5px 20px #f9731644; }
+    .panel { padding: 16px; }
+    .profile-top { text-align: center; }
+    .profile-top .avatar { width: 82px; height: 82px; margin: 5px auto 10px; border-radius: 26px; font-size: 30px; }
+    .profile-top h1 { margin: 0; color: #fcd34d; font-size: 19px; }
+    .profile-top p { margin: 5px 0 0; color: #cfc1b2; font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 17px 0; padding: 13px 0; border-block: 1px solid var(--line); }
+    .stats strong { display: block; font-size: 16px; }
+    .stats span { color: var(--muted); font-size: 10px; }
+    .profile-actions { display: flex; gap: 8px; }
+    .profile-actions > * { flex: 1; }
+    .profile-tabs { display: flex; gap: 7px; margin: 13px 0; }
+    .profile-tabs button { flex: 1; min-height: 38px; border: 1px solid var(--line); border-radius: 12px; color: #e8d5bd; background: #1b1510; font-size: 11px; font-weight: 850; }
+    .profile-tabs button.active { color: #21150c; background: var(--amber); }
+    .chat-list { display: grid; gap: 9px; }
+    .chat-row { display: flex; width: 100%; align-items: center; gap: 11px; padding: 11px; border: 1px solid var(--line); border-radius: 17px; color: var(--cream); background: #1b1510; text-align: left; }
+    .chat-row .avatar { width: 42px; height: 42px; }
+    .chat-row small { display: block; overflow: hidden; max-width: 320px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+    .chat-room { display: flex; height: min(62vh, 500px); flex-direction: column; }
+    .chat-room-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .messages { display: flex; flex: 1; flex-direction: column; gap: 8px; overflow: auto; padding: 12px 0; }
+    .message { max-width: 82%; padding: 9px 12px; border-radius: 15px; background: #302319; font-size: 12px; overflow-wrap: anywhere; }
+    .message.mine { align-self: flex-end; color: #21150c; background: #fbbf24; }
+    .chat-compose { display: flex; gap: 8px; }
+    .field { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #4c3a29; border-radius: 13px; color: var(--cream); background: #100d0a; font-size: 12px; }
+    .field::placeholder { color: #8f8275; }
+    textarea.field { min-height: 88px; resize: vertical; }
+    .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 16px; background: #000b; backdrop-filter: blur(8px); }
+    .modal { width: min(100%, 440px); max-height: min(90vh, 760px); overflow: auto; padding: 17px; border: 1px solid #fbbf2445; border-radius: 23px; background: #1b1510; box-shadow: 0 22px 70px #000b; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .modal-head h2 { margin: 0; color: #fcd34d; font-size: 16px; }
+    .close { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 11px; color: #d6c8b6; background: #30251c; font-size: 18px; }
+    .form-stack { display: grid; gap: 11px; }
+    .form-stack label { display: grid; gap: 5px; color: #f1d9b5; font-size: 11px; font-weight: 800; }
+    .form-buttons { display: flex; gap: 8px; margin-top: 3px; }
+    .form-buttons > * { flex: 1; }
+    .hint { color: var(--muted); font-size: 10px; }
+    .comments { display: grid; gap: 8px; max-height: 44vh; overflow: auto; padding: 4px 0 12px; }
+    .comment { padding: 9px 11px; border-radius: 13px; background: #2a2018; font-size: 12px; }
+    .comment strong { color: #fcd34d; }
+    .live-screen { position: fixed; z-index: 25; inset: 0; display: grid; place-items: center; background: #050403; }
+    .live-screen video { width: 100%; height: 100%; object-fit: cover; }
+    .live-overlay { position: absolute; inset: 16px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+    .live-overlay button, .live-overlay input { pointer-events: auto; }
+    .live-top { display: flex; justify-content: space-between; }
+    .live-pill { align-self: flex-start; padding: 5px 10px; border-radius: 99px; background: #dc2626; font-size: 11px; font-weight: 900; }
+    .live-close { padding: 7px 12px; border: 1px solid #fff4; border-radius: 99px; color: white; background: #0009; font-size: 11px; font-weight: 850; }
+    .toast { position: fixed; z-index: 40; top: 68px; left: 50%; max-width: calc(100% - 30px); padding: 10px 15px; transform: translateX(-50%); border: 1px solid #fbbf2466; border-radius: 14px; color: #ffdf9a; background: #21180f; box-shadow: 0 8px 30px #0008; font-size: 12px; font-weight: 800; text-align: center; }
+    [hidden] { display: none !important; }
+    @media (max-width: 420px) {
+      .topbar { gap: 7px; padding-inline: 10px; }
+      .brand { min-width: auto; }
+      .brand-sub { display: none; }
+      .tabs { gap: 1px; }
+      .tab { padding-inline: 7px; font-size: 9px; }
+      .live-button { padding-inline: 8px; }
+      .video-frame, .video-placeholder { min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div><div class="brand-name">Sicepos</div><div class="brand-sub">Video pendek & komunitas</div></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" aria-label="Notifikasi" onclick="openNotifications()">♧<span class="badge" id="notification-badge" hidden>0</span></button>
+        <button class="live-button" onclick="startLive()">● LIVE</button>
+        <div class="tabs" aria-label="Filter video">
+          <button class="tab active" data-filter="latest" onclick="setFilter('latest')">Terbaru</button>
+          <button class="tab" data-filter="popular" onclick="setFilter('popular')">Populer</button>
+          <button class="tab" data-filter="scheduled" onclick="setFilter('scheduled')">Jadwal</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-wrap" id="search-wrap" hidden>
+      <div class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Cari video, caption, atau akun..." oninput="render()"><button class="close" aria-label="Tutup pencarian" onclick="toggleSearch()">×</button></div>
+    </div>
+
+    <section class="stories" id="stories" aria-label="Status">
+      <button class="story" onclick="openStatusForm()"><span class="story-ring"><span>＋</span></span><span>Status kamu</span></button>
+    </section>
+
+    <main id="main"></main>
+
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+      <button class="nav-item active" data-view="feed" onclick="navigate('feed')"><span class="nav-icon">⌂</span><span>Beranda</span></button>
+      <button class="nav-item" onclick="toggleSearch()"><span class="nav-icon">⌕</span><span>Cari</span></button>
+      <button class="nav-upload" aria-label="Unggah video" onclick="openUploadForm()">＋</button>
+      <button class="nav-item" data-view="chat" onclick="navigate('chat')"><span class="nav-icon">☷</span><span>Chat</span></button>
+      <button class="nav-item" data-view="profile" onclick="navigate('profile')"><span class="nav-icon">◉</span><span>Akun</span></button>
+    </nav>
+  </div>
+  <div id="modal-root"></div>
+  <div id="live-root"></div>
+  <div id="toast" class="toast" hidden role="status"></div>
+
+  <script>
+    const STORAGE_KEY = 'sicepos.app.v1';
+    const initialState = {
+      user: { username: '@pengguna_sicepos', bio: 'Kreator Sicepos • Suka bikin konten seru!' },
+      videos: [
+        { id: 'demo-1', username: '@budi_kreatif', caption: 'Sore santai menikmati bunga-bunga di taman 🌼 #vlog', url: '', likes: 27, liked: false, saved: false, comments: [{ username: '@siti_vlog', text: 'Warnanya bagus banget!' }], createdAt: Date.now() - 3600000 },
+        { id: 'demo-2', username: '@siti_vlog', caption: 'Satu langkah kecil hari ini, satu cerita baru besok ✨', url: '', likes: 14, liked: false, saved: false, comments: [], createdAt: Date.now() - 7200000 }
+      ],
+      statuses: [{ id: 'welcome', username: '@sicepos', text: 'Selamat datang di Sicepos! 👋', createdAt: Date.now() }],
+      notifications: [],
+      chats: [{ id: 'sicepos-ai', name: 'Sicepos AI 🤖', messages: [{ mine: false, text: 'Halo! Aku teman ngobrol lokal di Sicepos. Mau berbagi ide konten?' }] }, { id: 'budi', name: '@budi_kreatif', messages: [{ mine: false, text: 'Halo! Selamat datang di Sicepos!' }] }]
+    };
+    let state = loadState();
+    let view = 'feed';
+    let filter = 'latest';
+    let profileTab = 'my';
+    let activeChat = null;
+    let toastTimer;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && saved.user && Array.isArray(saved.videos)) return { ...initialState, ...saved };
+      } catch (error) {
+        console.warn('Data Sicepos tidak dapat dibaca, memakai data awal.', error);
+      }
+      return structuredClone(initialState);
+    }
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (error) { notify('Penyimpanan penuh. Coba gunakan video dengan ukuran lebih kecil.'); console.error(error); }
+    }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+    function notify(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.hidden = true, 2800);
+    }
+    function timeLabel(time) {
+      const minutes = Math.max(1, Math.floor((Date.now() - time) / 60000));
+      if (minutes < 60) return `${minutes} menit lalu`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours} jam lalu`;
+      return `${Math.floor(hours / 24)} hari lalu`;
+    }
+    function initials(name) { return escapeHTML((name.replace('@', '').trim()[0] || 'S').toUpperCase()); }
+    function renderStories() {
+      const stories = document.getElementById('stories');
+      const items = [...state.statuses].sort((a, b) => b.createdAt - a.createdAt);
+      stories.innerHTML = `<button class="story" onclick="openStatusForm()"><span class="story-ring"><span>＋</span></span><span>Status kamu</span></button>` + items.map(status =>
+        `<button class="story" onclick="showStatus('${escapeHTML(status.id)}')"><span class="story-ring"><span>${initials(status.username)}</span></span><span>${escapeHTML(status.username.replace('@', ''))}</span></button>`
+      ).join('');
+    }
+    function renderFeed() {
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      let videos = [...state.videos];
+      if (filter === 'popular') videos.sort((a, b) => b.likes - a.likes);
+      else videos.sort((a, b) => b.createdAt - a.createdAt);
+      if (filter === 'scheduled') videos = videos.filter(video => video.scheduledAt && video.scheduledAt > Date.now());
+      else videos = videos.filter(video => !video.scheduledAt || video.scheduledAt <= Date.now());
+      if (query) videos = videos.filter(video => `${video.username} ${video.caption}`.toLowerCase().includes(query));
+      const cards = videos.map(video => {
+        const scheduled = video.scheduledAt && video.scheduledAt > Date.now();
+        const source = video.url ? `<video src="${escapeHTML(video.url)}" controls playsinline preload="metadata"></video>` : `<div class="video-placeholder"><span>▶</span></div>`;
+        return `<article class="card">
+          <div class="card-head"><div class="avatar">${initials(video.username)}</div><div class="user-meta"><div class="user-name">${escapeHTML(video.username)}</div><div class="post-time">${timeLabel(video.createdAt)}</div></div><button class="more" aria-label="Opsi video" onclick="removeVideo('${escapeHTML(video.id)}')">···</button></div>
+          <div class="video-frame">${source}${scheduled ? `<span class="scheduled-label">Terjadwal · ${new Date(video.scheduledAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</span>` : ''}</div>
+          ${video.caption ? `<div class="caption">${escapeHTML(video.caption)}</div>` : ''}
+          <div class="card-actions">
+            <button class="action ${video.liked ? 'liked' : ''}" onclick="toggleLike('${escapeHTML(video.id)}')"><span>${video.liked ? '♥' : '♡'}</span>${video.likes}</button>
+            <button class="action" onclick="openComments('${escapeHTML(video.id)}')"><span>◌</span>${video.comments.length}</button>
+            <button class="action ${video.saved ? 'saved' : ''}" onclick="toggleSave('${escapeHTML(video.id)}')"><span>${video.saved ? '★' : '☆'}</span>Simpan</button>
+            <button class="action share" onclick="shareVideo('${escapeHTML(video.id)}')"><span>↗</span>Bagikan</button>
+          </div>
+        </article>`;
+      }).join('');
+      const title = filter === 'popular' ? 'Video populer' : filter === 'scheduled' ? 'Jadwal tayang' : 'Untuk kamu';
+      const empty = `<div class="empty"><strong>${query ? 'Video tidak ditemukan' : filter === 'scheduled' ? 'Belum ada jadwal' : 'Belum ada video'}</strong>${query ? 'Coba kata pencarian lain.' : 'Bagikan video pertama kamu ke Sicepos.'}<div style="margin-top:14px"><button class="primary" onclick="openUploadForm()">＋ Unggah video</button></div></div>`;
+      return `<div class="section-heading"><div><h1>${title}</h1><p>Temukan cerita dan kreator baru</p></div></div><section class="feed">${cards || empty}</section>`;
+    }
+    function renderProfile() {
+      const user = escapeHTML(state.user.username);
+      const videos = state.videos.filter(video => profileTab === 'fav' ? video.saved : video.username === state.user.username);
+      const listing = videos.length ? `<section class="feed">${videos.map(video => `<article class="card"><div class="card-head"><div class="avatar">${initials(video.username)}</div><div class="user-meta"><div class="user-name">${escapeHTML(video.username)}</div><div class="post-time">${timeLabel(video.createdAt)}</div></div></div>${video.url ? `<div class="video-frame"><video src="${escapeHTML(video.url)}" controls playsinline preload="metadata"></video></div>` : ''}<div class="caption">${escapeHTML(video.caption || 'Video')}</div><div class="card-actions"><span class="action">♥ ${video.likes}</span></div></article>`).join('')}</section>` : `<div class="empty"><strong>${profileTab === 'fav' ? 'Belum ada favorit' : 'Belum ada video kamu'}</strong>${profileTab === 'fav' ? 'Simpan video yang kamu suka untuk menemukannya lagi.' : 'Mulai dengan mengunggah video pertamamu.'}</div>`;
+      return `<section class="panel profile-top"><div class="avatar">${initials(state.user.username)}</div><h1>${user}</h1><p>${escapeHTML(state.user.bio || 'Belum ada bio.')}</p><div class="stats"><div><strong>${state.videos.filter(v => v.username === state.user.username).length}</strong><span>Video</span></div><div><strong>12</strong><span>Pengikut</span></div><div><strong>${state.videos.filter(v => v.username === state.user.username).reduce((sum, v) => sum + v.likes, 0)}</strong><span>Suka</span></div></div><div class="profile-actions"><button class="primary" onclick="editProfile()">✎ Edit profil</button><button class="secondary" onclick="shareApp()">↗ Bagikan aplikasi</button></div></section><div class="profile-tabs"><button class="${profileTab === 'my' ? 'active' : ''}" onclick="setProfileTab('my')">Video saya</button><button class="${profileTab === 'fav' ? 'active' : ''}" onclick="setProfileTab('fav')">Favorit</button></div>${listing}`;
+    }
+    function renderChat() {
+      if (activeChat) {
+        const chat = state.chats.find(item => item.id === activeChat);
+        if (!chat) { activeChat = null; return renderChat(); }
+        return `<section class="panel chat-room"><div class="chat-room-head"><button class="secondary" onclick="activeChat=null;render()">←</button><div class="avatar">${initials(chat.name)}</div><div><strong>${escapeHTML(chat.name)}</strong><div class="hint">Obrolan tersimpan di perangkat ini</div></div></div><div class="messages" id="messages">${chat.messages.map(msg => `<div class="message ${msg.mine ? 'mine' : ''}">${escapeHTML(msg.text)}</div>`).join('')}</div><form class="chat-compose" onsubmit="sendMessage(event)"><input class="field" id="chat-input" placeholder="Tulis pesan..." autocomplete="off" required><button class="primary">Kirim</button></form></section>`;
+      }
+      return `<div class="section-heading"><div><h1>Obrolan</h1><p>Chat demo disimpan di perangkat ini</p></div></div><section class="chat-list">${state.chats.map(chat => {
+        const last = chat.messages[chat.messages.length - 1];
+        return `<button class="chat-row" onclick="activeChat='${escapeHTML(chat.id)}';render()"><div class="avatar">${initials(chat.name)}</div><div style="min-width:0"><strong>${escapeHTML(chat.name)}</strong><small>${escapeHTML(last?.text || 'Mulai obrolan')}</small></div></button>`;
+      }).join('')}</section>`;
+    }
+    function render() {
+      document.getElementById('main').innerHTML = view === 'profile' ? renderProfile() : view === 'chat' ? renderChat() : renderFeed();
+      document.querySelectorAll('.nav-item[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === view));
+      document.querySelectorAll('.tab[data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === filter));
+      renderStories();
+    }
+    function navigate(next) { view = next; activeChat = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function setFilter(next) { filter = next; view = 'feed'; render(); }
+    function toggleSearch() {
+      const wrap = document.getElementById('search-wrap');
+      wrap.hidden = !wrap.hidden;
+      if (!wrap.hidden) { view = 'feed'; document.getElementById('search-input').focus(); render(); }
+      else { document.getElementById('search-input').value = ''; render(); }
+    }
+    function setProfileTab(next) { profileTab = next; render(); }
+    function modal(title, content, afterOpen) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><section class="modal" role="dialog" aria-modal="true" aria-label="${escapeHTML(title)}"><div class="modal-head"><h2>${escapeHTML(title)}</h2><button class="close" aria-label="Tutup" onclick="closeModal()">×</button></div>${content}</section></div>`;
+      afterOpen?.();
+    }
+    function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+    function openUploadForm() {
+      modal('Unggah video', `<form class="form-stack" id="upload-form"><label>Caption<textarea class="field" name="caption" maxlength="500" placeholder="Tulis caption menarik..."></textarea></label><label>Pilih video dari perangkat<input class="field" type="file" name="file" accept="video/*"></label><label>Atau URL video<input class="field" type="url" name="url" placeholder="https://contoh.com/video.mp4"></label><label>Jadwalkan tayang (opsional)<input class="field" type="datetime-local" name="schedule"></label><p class="hint">Video dari perangkat disimpan lokal di browser ini. Gunakan URL publik agar video dapat dilihat pengunjung lain.</p><div class="form-buttons"><button type="button" class="secondary" onclick="closeModal()">Batal</button><button class="primary">Publikasikan</button></div></form>`);
+      document.getElementById('upload-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const file = form.get('file');
+        const url = String(form.get('url') || '').trim();
+        if (!file.size && !url) { notify('Pilih file video atau masukkan URL.'); return; }
+        if (file.size > 3_000_000) { notify('File lebih dari 3 MB tidak bisa disimpan di browser. Gunakan URL video.'); return; }
+        let source = url;
+        if (file.size) {
+          try { source = await readFile(file); }
+          catch (error) { console.error('Video gagal dibaca.', error); notify('Video gagal dibaca. Coba file lain.'); return; }
+        }
+        const date = form.get('schedule');
+        const scheduledAt = date ? new Date(date).getTime() : null;
+        if (scheduledAt && scheduledAt <= Date.now()) { notify('Pilih waktu jadwal yang akan datang.'); return; }
+        state.videos.unshift({ id: crypto.randomUUID(), username: state.user.username, caption: String(form.get('caption') || '').trim(), url: source, likes: 0, liked: false, saved: false, comments: [], createdAt: Date.now(), scheduledAt });
+        persist(); closeModal(); filter = scheduledAt ? 'scheduled' : 'latest'; view = 'feed'; render();
+        notify(scheduledAt ? 'Video berhasil dijadwalkan di perangkat ini.' : 'Video berhasil dipublikasikan di perangkat ini.');
+      });
+    }
+    function readFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+    function openStatusForm() {
+      modal('Buat status', `<form class="form-stack" id="status-form"><label>Apa yang sedang kamu pikirkan?<textarea class="field" name="text" maxlength="240" required placeholder="Tulis status singkat..."></textarea></label><div class="form-buttons"><button type="button" class="secondary" onclick="closeModal()">Batal</button><button class="primary">Bagikan</button></div></form>`);
+      document.getElementById('status-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const text = new FormData(event.currentTarget).get('text').trim();
+        state.statuses.unshift({ id: crypto.randomUUID(), username: state.user.username, text, createdAt: Date.now() });
+        persist(); closeModal(); render(); notify('Status dibagikan.');
+      });
+    }
+    function showStatus(id) {
+      const status = state.statuses.find(item => item.id === id);
+      if (status) modal(status.username, `<div class="panel"><p style="margin:0">${escapeHTML(status.text)}</p><p class="hint">${timeLabel(status.createdAt)}</p></div>`);
+    }
+    function toggleLike(id) {
+      const video = state.videos.find(item => item.id === id);
+      if (!video) return;
+      video.liked = !video.liked; video.likes += video.liked ? 1 : -1; persist(); render();
+    }
+    function toggleSave(id) {
+      const video = state.videos.find(item => item.id === id);
+      if (!video) return;
+      video.saved = !video.saved; persist(); render(); notify(video.saved ? 'Video disimpan ke favorit.' : 'Video dihapus dari favorit.');
+    }
+    function openComments(id) {
+      const video = state.videos.find(item => item.id === id);
+      if (!video) return;
+      const comments = video.comments.map(comment => `<div class="comment"><strong>${escapeHTML(comment.username)}</strong><br>${escapeHTML(comment.text)}</div>`).join('') || '<p class="hint">Belum ada komentar. Jadilah yang pertama!</p>';
+      modal(`Komentar (${video.comments.length})`, `<div class="comments">${comments}</div><form class="chat-compose" id="comment-form"><input class="field" name="comment" placeholder="Tulis komentar..." maxlength="240" required><button class="primary">Kirim</button></form>`);
+      document.getElementById('comment-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const text = new FormData(event.currentTarget).get('comment').trim();
+        video.comments.push({ username: state.user.username, text }); persist(); openComments(id);
+      });
+    }
+    async function shareVideo(id) {
+      const video = state.videos.find(item => item.id === id);
+      if (!video) return;
+      const data = { title: 'Video di Sicepos', text: `${video.username}: ${video.caption}`, url: location.href };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else { await navigator.clipboard.writeText(`${data.text}\n${data.url}`); notify('Tautan aplikasi disalin.'); }
+      } catch (error) { if (error.name !== 'AbortError') notify('Tidak dapat membagikan tautan.'); }
+    }
+    async function shareApp() {
+      try {
+        if (navigator.share) await navigator.share({ title: 'Sicepos', text: 'Yuk lihat Sicepos!', url: location.href });
+        else { await navigator.clipboard.writeText(location.href); notify('Tautan aplikasi disalin.'); }
+      } catch (error) { if (error.name !== 'AbortError') notify('Tidak dapat membagikan tautan.'); }
+    }
+    function editProfile() {
+      modal('Edit profil', `<form class="form-stack" id="profile-form"><label>Username<input class="field" name="username" maxlength="32" value="${escapeHTML(state.user.username)}" required></label><label>Bio<textarea class="field" name="bio" maxlength="120">${escapeHTML(state.user.bio)}</textarea></label><div class="form-buttons"><button type="button" class="secondary" onclick="closeModal()">Batal</button><button class="primary">Simpan</button></div></form>`);
+      document.getElementById('profile-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        let username = String(form.get('username')).trim();
+        if (!username.startsWith('@')) username = '@' + username;
+        if (!/^@[a-zA-Z0-9_.]{2,32}$/.test(username)) { notify('Username hanya boleh berisi huruf, angka, titik, dan garis bawah.'); return; }
+        state.user = { username, bio: String(form.get('bio')).trim() };
+        persist(); closeModal(); render(); notify('Profil diperbarui.');
+      });
+    }
+    function removeVideo(id) {
+      const video = state.videos.find(item => item.id === id);
+      if (!video || video.username !== state.user.username) { notify('Kamu hanya dapat menghapus video milikmu.'); return; }
+      modal('Hapus video?', `<p>Video ini akan dihapus dari penyimpanan browser.</p><div class="form-buttons"><button class="secondary" onclick="closeModal()">Batal</button><button class="danger" onclick="state.videos=state.videos.filter(v=>v.id!=='${escapeHTML(id)}');persist();closeModal();render();notify('Video dihapus.')">Hapus</button></div>`);
+    }
+    function openNotifications() {
+      const items = state.notifications.length ? state.notifications.map(item => `<div class="comment">${escapeHTML(item.text)}<div class="hint">${timeLabel(item.createdAt)}</div></div>`).join('') : '<div class="empty">Belum ada notifikasi.</div>';
+      modal('Notifikasi', `${items}<button class="secondary" style="width:100%;margin-top:12px" onclick="state.notifications=[];persist();updateBadge();openNotifications()">Hapus semua</button>`);
+    }
+    function updateBadge() {
+      const badge = document.getElementById('notification-badge');
+      badge.textContent = state.notifications.length;
+      badge.hidden = !state.notifications.length;
+    }
+    async function startLive() {
+      const root = document.getElementById('live-root');
+      root.innerHTML = `<div class="live-screen"><video id="live-video" autoplay playsinline muted></video><div class="live-overlay"><div class="live-top"><span class="live-pill">● LIVE · Pratinjau lokal</span><button class="live-close" onclick="stopLive()">Akhiri</button></div><div class="hint" style="color:white">Pratinjau kamera ini tidak disiarkan ke pengguna lain.</div></div></div>`;
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Kamera tidak tersedia di browser ini.');
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const video = document.getElementById('live-video');
+        if (!video) { stream.getTracks().forEach(track => track.stop()); return; }
+        video.srcObject = stream;
+      } catch (error) {
+        root.innerHTML = `<div class="modal-backdrop"><section class="modal"><div class="modal-head"><h2>Kamera tidak tersedia</h2><button class="close" onclick="stopLive()">×</button></div><p>${escapeHTML(error.message || 'Izinkan akses kamera di browser untuk melihat pratinjau.')}</p></section></div>`;
+      }
+    }
+    function stopLive() {
+      const video = document.getElementById('live-video');
+      video?.srcObject?.getTracks().forEach(track => track.stop());
+      document.getElementById('live-root').innerHTML = '';
+    }
+    function sendMessage(event) {
+      event.preventDefault();
+      const chat = state.chats.find(item => item.id === activeChat);
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!chat || !text) return;
+      chat.messages.push({ mine: true, text }); persist(); render();
+      if (chat.id === 'sicepos-ai') {
+        setTimeout(() => {
+          const latest = state.chats.find(item => item.id === 'sicepos-ai');
+          if (!latest) return;
+          latest.messages.push({ mine: false, text: 'Terima kasih sudah berbagi! Chat ini adalah demo lokal—hubungkan backend untuk balasan AI sungguhan.' });
+          persist(); if (view === 'chat' && activeChat === 'sicepos-ai') render();
+        }, 550);
+      }
+    }
+    render();
+    updateBadge();
+  </script>
+</body>
+</html>
